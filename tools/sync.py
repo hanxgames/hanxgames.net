@@ -38,6 +38,8 @@ LANG_INFO = {
 # Languages built only for the listed pages (no site-wide translation): they appear in the language
 # menu / hreflang / sitemap of those pages only, and their links to other pages stay unprefixed.
 SCOPED = {'ru': ['swat/index.html', 'swat/privacy/index.html']}
+# Pages built only in the listed languages (own translation, other languages not built).
+LIMITED = {'mafia/privacy/index.html': ['tr']}
 STANDALONE = ('mm',)  # self-contained hidden pages (own TR/EN, noindex): never localized or rewritten
 ONLY = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else None
 MODULES = {}
@@ -102,6 +104,9 @@ def text_for(lang):
 
 
 def langs_for(here):
+    for p, cs in LIMITED.items():
+        if page_path(p) == here:
+            return ['en'] + [c for c in cs if c in LANGS]
     return LANGS + [c for c, pages in SCOPED.items() if c in MODULES and any(page_path(p) == here for p in pages)]
 
 
@@ -331,7 +336,7 @@ def main():
                 continue  # GitHub Pages serves one 404 for every path; it localises itself in JS.
             if 'name="robots" content="noindex' not in html:
                 paths.append(here)  # redirect pages (noindex) stay out of the sitemap
-            for lang in [c for c in dict.fromkeys(build + [x for x in SCOPED if ONLY in (None, x)]) if c not in SCOPED or rel.replace(os.sep, '/') in SCOPED[c]]:
+            for lang in [c for c in dict.fromkeys(build + [x for x in SCOPED if ONLY in (None, x)]) if (c not in SCOPED or rel.replace(os.sep, '/') in SCOPED[c]) and c in langs_for(here)]:
                 out, missing = translate(html, rel, here, lang)
                 for m in missing:
                     problems += 1
