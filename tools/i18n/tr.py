@@ -2196,7 +2196,7 @@ PAGES['support/index.html'] = [
 PAGES['index.html'] += [
     ('/assets/games/poker/shot-',
      '/assets/games/poker/tr/shot-'),
-
+]
 
 PAGES['mafia/privacy/index.html'] = [
     ('<title>Privacy Policy: ReBirth: Mafia Grand Strategy | HanX Games</title>',
