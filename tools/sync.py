@@ -34,10 +34,19 @@ LANG_INFO = {
     'de': ('Deutsch', 'de_DE'),
     'fr': ('Français', 'fr_FR'),
     'ru': ('Русский', 'ru_RU'),
+    'it': ('Italiano', 'it_IT'),
+    'ja': ('日本語', 'ja_JP'),
+    'ko': ('한국어', 'ko_KR'),
+    'zh': ('简体中文', 'zh_CN'),
 }
+# hreflang / lang value where it differs from the site code (the URL folder stays /<code>/)
+HREFLANG = {'zh': 'zh-Hans'}
+hl = lambda c: HREFLANG.get(c, c)
 # Languages built only for the listed pages (no site-wide translation): they appear in the language
 # menu / hreflang / sitemap of those pages only, and their links to other pages stay unprefixed.
-SCOPED = {'ru': ['swat/index.html', 'swat/privacy/index.html']}
+# A scoped page is built (and listed) only once that language's dictionary has PAGES for it.
+FX = 'frontaxis/index.html'
+SCOPED = {'ru': ['swat/index.html', 'swat/privacy/index.html', FX], 'it': [FX], 'ja': [FX], 'ko': [FX], 'zh': [FX]}
 # Pages built only in the listed languages (own translation, other languages not built).
 LIMITED = {'mafia/privacy/index.html': ['tr']}
 STANDALONE = ('mm',)  # self-contained hidden pages (own TR/EN, noindex): never localized or rewritten
@@ -107,7 +116,7 @@ def langs_for(here):
     for p, cs in LIMITED.items():
         if page_path(p) == here:
             return ['en'] + [c for c in cs if c in LANGS]
-    return LANGS + [c for c, pages in SCOPED.items() if c in MODULES and any(page_path(p) == here for p in pages)]
+    return LANGS + [c for c, pages in SCOPED.items() if c in MODULES and any(page_path(p) == here and p in MODULES[c].PAGES for p in pages)]
 
 
 def lang_url(here, lang):
@@ -121,7 +130,7 @@ def gp_referrer(here, campaign=None, medium='web'):
 
 
 # Google Play interface language for <!-- @stores ... hl="1" --> links
-GP_HL = {'en': 'en', 'tr': 'tr', 'es': 'es', 'pt': 'pt_BR', 'de': 'de', 'fr': 'fr', 'ru': 'ru'}
+GP_HL = {'en': 'en', 'tr': 'tr', 'es': 'es', 'pt': 'pt_BR', 'de': 'de', 'fr': 'fr', 'ru': 'ru', 'it': 'it', 'ja': 'ja', 'ko': 'ko', 'zh': 'zh_CN'}
 
 
 def stores(attrs, lang='en', here='/'):
@@ -154,7 +163,7 @@ def more(here):
 def lang_menu(here, active):
     label = text_for(active)['lang_label']
     links = ''.join(
-        f'<a href="{lang_url(here, c)}" hreflang="{c}" lang="{c}"{" aria-current=\"true\"" if c == active else ""}>{LANG_INFO[c][0]}</a>'
+        f'<a href="{lang_url(here, c)}" hreflang="{hl(c)}" lang="{hl(c)}"{" aria-current=\"true\"" if c == active else ""}>{LANG_INFO[c][0]}</a>'
         for c in langs_for(here))
     return (f'<details class="lang"><summary aria-label="{label}: {LANG_INFO[active][0]}">{GLOBE_SVG}<span>{active.upper()}</span></summary>'
             f'<div class="lang__menu">{links}</div></details>')
@@ -162,7 +171,7 @@ def lang_menu(here, active):
 
 def head_block(here, lang):
     LG = langs_for(here)
-    out = [f'<link rel="alternate" hreflang="{c}" href="{SITE}{lang_url(here, c)}">' for c in LG]
+    out = [f'<link rel="alternate" hreflang="{hl(c)}" href="{SITE}{lang_url(here, c)}">' for c in LG]
     out.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}{here}">')
     out.append(f'<meta property="og:locale" content="{LANG_INFO[lang][1]}">')
     out += [f'<meta property="og:locale:alternate" content="{LANG_INFO[c][1]}">' for c in LG if c != lang]
@@ -206,7 +215,7 @@ def schema(html, here, lang):
         stores_ = [GP_URL + g['gp']] + ([APPLE_URL + g['apple']] if g.get('apple') else [])
         shots = sorted(set(re.findall(r'src="(/assets/games/%s/(?:[a-z]{2}/)?shot-\d+\.webp)"' % g['slug'], html)))
         graph.append({
-            '@type': ['VideoGame', 'MobileApplication'], 'name': g['name'], 'url': url, 'inLanguage': lang,
+            '@type': ['VideoGame', 'MobileApplication'], 'name': g['name'], 'url': url, 'inLanguage': hl(lang),
             **({'alternateName': g['alternate']} if g.get('alternate') else {}),
             'description': meta(html, 'name', 'description'),
             'image': meta(html, 'property', 'og:image'),
@@ -286,7 +295,7 @@ def translate(html, rel, here, lang):
         html = html.replace(en, tx)
     for en, tx in mod.COMMON:  # shared strings; not every page has all of them
         html = html.replace(en, tx)
-    html = html.replace('<html lang="en">', f'<html lang="{lang}">', 1)
+    html = html.replace('<html lang="en">', f'<html lang="{hl(lang)}">', 1)
     html = re.sub(r'<!-- @stores([^>]*?)-->.*?<!-- /@stores -->',
                   lambda m: '<!-- @stores' + m.group(1) + '-->\n' + stores(m.group(1), lang, here) + '\n<!-- /@stores -->', html, flags=re.S)
     if lang not in SCOPED:
@@ -302,7 +311,7 @@ def translate(html, rel, here, lang):
 def sitemap(paths):
     rows = []
     for here in sorted(paths, key=lambda p: (p != '/', p)):
-        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{lang_url(here, c)}"/>' for c in langs_for(here))
+        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{hl(c)}" href="{SITE}{lang_url(here, c)}"/>' for c in langs_for(here))
         for c in langs_for(here):
             rows.append(f'  <url><loc>{SITE}{lang_url(here, c)}</loc>{alts}</url>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
