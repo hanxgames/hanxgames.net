@@ -95,6 +95,8 @@ GAMES = {
     '/moba-manager/': dict(name='Moba Manager: Esports Coach', slug='moba-manager', genre=['Strategy', 'Sports', 'Simulation'], gp='com.hantro.blockblastmaster', apple='6823991266', price='0'),
     # Same Play listing as the former Hantro: Ember Keep (/ember-keep/ now redirects here).
     '/swat/': dict(name='SWAT: Tactical Raids', slug='swat', genre=['Strategy', 'Real-time strategy', 'Tactical'], gp='hantro.tower.roguelike', apple='6832344662', price='0'),
+    # Play listing com.hanxgames.mafia (formerly ReBirth: Mafia Grand Strategy). Add apple='<App Store id>' once the iOS listing is live.
+    '/rootkit/': dict(name='ROOTKIT: Hacker Strategy Game', alternate=['ROOTKIT: Hacker Strateji Oyunu', 'ROOTKIT: Estrategia Hacker', 'ROOTKIT: Estratégia Hacker', 'ROOTKIT: Hacker-Strategiespiel', 'ROOTKIT : Stratégie de hacker'], slug='rootkit', genre=['Strategy', 'Roguelike', 'Tower defense', 'Simulation'], gp='com.hanxgames.mafia', price='0'),
 }
 GP_URL = 'https://play.google.com/store/apps/details?id='
 APPLE_URL = 'https://apps.apple.com/app/id'
