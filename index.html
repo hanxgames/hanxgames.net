@@ -261,7 +261,7 @@
       try { seen = sessionStorage.getItem('hx-intro') === '1'; } catch (e) {}
       if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { still(); return; }
       try { sessionStorage.setItem('hx-intro', '1'); } catch (e) {}
-      v.src = '/assets/brand/intro-' + (window.innerWidth < window.innerHeight ? 'portrait' : 'landscape') + '.mp4';
+      v.src = window.innerWidth < window.innerHeight ? '/assets/brand/intro-portrait.mp4' : '/assets/brand/intro-landscape.mp4';
       v.addEventListener('ended', function () { h.classList.add('is-done'); });
       v.addEventListener('error', still);
       var t = setTimeout(still, 5000);
@@ -605,7 +605,7 @@
     if (hero) {
       var v = hero.querySelector('video'), stage = hero.querySelector('.hx-stage');
       hero.querySelector('.hx-replay').addEventListener('click', function () {
-        if (!v.getAttribute('src')) v.src = '/assets/brand/intro-' + (window.innerWidth < window.innerHeight ? 'portrait' : 'landscape') + '.mp4';
+        if (!v.getAttribute('src')) v.src = window.innerWidth < window.innerHeight ? '/assets/brand/intro-portrait.mp4' : '/assets/brand/intro-landscape.mp4';
         hero.classList.remove('is-still', 'is-done');
         try { v.currentTime = 0; } catch (e) {}
         var p = v.play(); if (p && p.catch) p.catch(function () { hero.classList.add('is-still', 'is-done'); });
