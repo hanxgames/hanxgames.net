@@ -126,6 +126,8 @@ PAGES['index.html'] = [
      'Wir bauen <em data-typer=\'["Strategiewelten.","Roguelike-Kartenabenteuer.","Notruf-Simulationen.","Königreiche zum Regieren.","E-Sport-Dynastien.","Burgen zum Verteidigen."]\'>Strategiewelten.</em>'),
     ('Seven games, one obsession: deep systems you can pick up in a minute and still be thinking about a week later. Built for phones and tablets, playable anywhere.',
      'Sieben Spiele, eine Leidenschaft: tiefgründige Systeme, die du in einer Minute verstehst und über die du eine Woche später noch nachdenkst. Gemacht für Smartphone und Tablet, überall spielbar.'),
+    ('Join our Discord',
+     'Discord beitreten'),
     ('Explore our games',
      'Entdecke unsere Spiele'),
     ('aria-label="Our games"',

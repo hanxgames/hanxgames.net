@@ -126,6 +126,8 @@ PAGES['index.html'] = [
      'Bizim işimiz: <em data-typer=\'["strateji dünyaları.","roguelike kart maceraları.","acil durum simülasyonları.","yönetilecek krallıklar.","espor hanedanları.","savunulacak kaleler."]\'>strateji dünyaları.</em>'),
     ('Seven games, one obsession: deep systems you can pick up in a minute and still be thinking about a week later. Built for phones and tablets, playable anywhere.',
      'Yedi oyun, tek tutku: bir dakikada öğrenip bir hafta sonra hâlâ aklından çıkmayan derin sistemler. Telefon ve tabletler için tasarlandı, her yerde oynanır.'),
+    ('Join our Discord',
+     'Discord’a katıl'),
     ('Explore our games',
      'Oyunlarımızı keşfet'),
     ('aria-label="Our games"',
